@@ -1,0 +1,16 @@
+{
+  "name": "moreidea-nextjs",
+  "private": true,
+  "workspaces": ["apps/web", "apps/api"],
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c cyan,green \"npm:dev:web\" \"npm:dev:api\"",
+    "dev:web": "npm run dev --workspace @moreidea/web",
+    "dev:api": "npm run dev --workspace moreidea-be",
+    "build": "npm run build --workspace @moreidea/web && npm run build --workspace moreidea-be",
+    "build:web": "npm run build --workspace @moreidea/web",
+    "build:api": "npm run build --workspace moreidea-be"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

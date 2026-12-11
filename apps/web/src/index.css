@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 225 15% 6%;
+    --foreground: 210 15% 88%;
+
+    --card: 225 13% 9%;
+    --card-foreground: 210 15% 88%;
+
+    --popover: 225 13% 9%;
+    --popover-foreground: 210 15% 88%;
+
+    --primary: 210 60% 55%;
+    --primary-foreground: 225 15% 6%;
+
+    --secondary: 225 12% 14%;
+    --secondary-foreground: 210 15% 75%;
+
+    --muted: 225 12% 12%;
+    --muted-foreground: 220 10% 45%;
+
+    --accent: 195 50% 42%;
+    --accent-foreground: 210 15% 92%;
+
+    --destructive: 0 55% 50%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 225 12% 16%;
+    --input: 225 12% 16%;
+    --ring: 210 60% 55%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 225 13% 7%;
+    --sidebar-foreground: 210 15% 75%;
+    --sidebar-primary: 210 60% 55%;
+    --sidebar-primary-foreground: 225 15% 6%;
+    --sidebar-accent: 225 12% 12%;
+    --sidebar-accent-foreground: 210 15% 75%;
+    --sidebar-border: 225 12% 16%;
+    --sidebar-ring: 210 60% 55%;
+
+    --mentor-greene: 200 45% 40%;
+    --mentor-robbins: 340 45% 50%;
+    --mentor-shetty: 30 45% 50%;
+    --mentor-default: 220 10% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .glow-primary {
+    box-shadow: 0 0 20px hsl(210 60% 55% / 0.12);
+  }
+
+  .glow-accent {
+    box-shadow: 0 0 20px hsl(195 50% 42% / 0.12);
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(210 60% 55%), hsl(195 50% 42%));
+  }
+
+  /* Mentor Profile — color-tinted field card */
+  .mentor-field-card {
+    border-radius: 0.5rem;
+    padding: 0.75rem 0.875rem;
+    border-left: 3px solid var(--field-accent);
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+
+  .mentor-field-card:hover {
+    transform: translateX(2px);
+    filter: brightness(1.15);
+  }
+
+  /* Mentor Profile — header gradient bar */
+  .mentor-profile-header {
+    background: linear-gradient(135deg, hsl(260 45% 22% / 0.5), hsl(195 50% 25% / 0.5));
+    border-bottom: 1px solid hsl(225 12% 18% / 0.6);
+    padding: 1.25rem 1.5rem;
+  }
+
+  /* Mentor Profile — avatar ring (static gradient, no spin) */
+  .mentor-avatar-ring {
+    background: conic-gradient(
+      from 0deg,
+      hsl(260 50% 55% / 0.6),
+      hsl(195 50% 50% / 0.6),
+      hsl(340 45% 55% / 0.6),
+      hsl(30 50% 55% / 0.6),
+      hsl(260 50% 55% / 0.6)
+    );
+    border-radius: 50%;
+    padding: 2.5px;
+  }
+
+  /* Mentor Profile — bio section gradient border */
+  .mentor-bio-border {
+    border-image: linear-gradient(to right, hsl(195 50% 42% / 0.4), hsl(260 45% 50% / 0.4), transparent) 1;
+  }
+
+  /* Textarea improvements */
+  textarea {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(225 12% 25%) hsl(225 12% 16%);
+  }
+
+  textarea::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  textarea::-webkit-scrollbar-track {
+    background: hsl(225 12% 16%);
+    border-radius: 4px;
+  }
+
+  textarea::-webkit-scrollbar-thumb {
+    background: hsl(225 12% 25%);
+    border-radius: 4px;
+  }
+
+  textarea::-webkit-scrollbar-thumb:hover {
+    background: hsl(225 12% 35%);
+  }
+}
