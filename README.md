@@ -1,8 +1,8 @@
 <div align="center">
 
-# ✨ MoreIdea ✨
+# ✨ MoreIdea Next.js ✨
 
-*Where Ideas Spark, Grow, and Thrive! 🚀*
+*MoreIdea in one Next.js and NestJS monorepo 🚀*
 
 </div>
 
@@ -10,16 +10,24 @@
 
 ## 🌟 Purpose
 
-**MoreIdea** is a creative space to discover, organize, and develop ideas inspired by:
+**MoreIdea Next.js** is the standalone monorepo for the MoreIdea app. It keeps the
+Next.js web app and NestJS API in one repository so they can be developed together
+and deployed to Netlify as one site.
+
+The app helps you discover, organize, and develop ideas inspired by:
 
 - 🧙‍♂️ **Visionary Mentors**
 - 🌍 **Books and Video Sources**
 - 🎯 **Topics and Related Ideas**
 - 💬 **Insightful Mentor Quotes**
 
-Explore practical applications and examples, save favorite ideas, and find related content through semantic search.
+Explore practical applications and examples, save favorite ideas, and find related
+content through semantic search.
 
-⚡ MoreIdea combines a **Next.js and React frontend** with a **NestJS REST API**, **PostgreSQL**, and **Qdrant** for vector search.
+⚡ The **Next.js frontend** calls the **NestJS REST API** at `/api/v1`. In
+development, Next.js proxies API requests to the local backend. On Netlify, the
+same path is routed to a Netlify Function built from the API in this repository.
+The app uses **PostgreSQL** and **Qdrant** for data and vector search.
 
 ---
 
@@ -46,8 +54,13 @@ moreidea-nextjs/
 ├── apps/
 │   ├── api/     # NestJS API, Prisma schema, and migration scripts
 │   └── web/     # Next.js frontend
-├── .env.example
-└── package.json # Workspace commands
+├── netlify/
+│   └── functions/
+│       └── api.ts # Netlify Function entry point for the NestJS API
+├── .env.example # Local backend environment variables
+├── netlify.toml # Netlify build and /api routing configuration
+├── package.json # npm workspace commands
+└── package-lock.json
 ```
 
 ---
@@ -69,7 +82,11 @@ From this directory, copy the example file and fill in the values:
 cp .env.example .env
 ```
 
-Set `DATABASE_URL` and `DIRECT_URL` to your PostgreSQL connection strings. Set `QDRANT_URL` to your Qdrant endpoint and `QDRANT_API_KEY` to your Cloud API key. Keep `.env` private and never commit credentials.
+Set `DATABASE_URL` and `DIRECT_URL` to your PostgreSQL connection strings. Set
+`QDRANT_URL` to your Qdrant endpoint and `QDRANT_API_KEY` to your Qdrant Cloud
+API key when applicable. Add `GEMINI_API_KEY` and `YOUTUBE_API_KEY` for the AI and
+YouTube features. Keep `.env` private and never commit credentials. The frontend
+uses the same-origin `/api/v1` path, so it does not need `NEXT_PUBLIC_API_URL`.
 
 ### Install and run
 
@@ -89,11 +106,12 @@ To run either app separately, use `npm run dev:web` or `npm run dev:api`.
 
 ### Deploy to Netlify
 
-Connect this repository to Netlify with the repository root as the base directory.
-`netlify.toml` builds the Next.js app and deploys the NestJS API as a Netlify
-Function. Both use the same site domain: the browser calls `/api/v1`, so no
-`NEXT_PUBLIC_API_URL` is needed. Add the backend credentials from `.env.example`
-as Netlify environment variables before deploying.
+Connect this repository to Netlify and use the repository root for the build.
+`netlify.toml` builds `apps/web` and deploys the NestJS API from
+`netlify/functions/api.ts` as a Netlify Function. Both use the same site domain:
+`/api/v1` routes to the API, so you do not need to deploy a second API site or set
+`NEXT_PUBLIC_API_URL`. Add the backend credentials from `.env.example` as Netlify
+environment variables before deploying.
 
 Netlify Functions cap buffered request payloads at 6 MB (about 4.5 MB for binary
 uploads), so PDF uploads larger than that will need direct object storage upload or
@@ -110,7 +128,9 @@ cd apps/api
 npx ts-node scripts/migrate-embeddings-to-qdrant.ts
 ```
 
-The script reads quotes and source ideas from PostgreSQL, generates 768-dimensional embeddings, and upserts them into the `quotes` and `source_ideas` Qdrant collections. The first run may download the embedding model.
+The script reads quotes and source ideas from PostgreSQL, generates 768-dimensional
+embeddings, and upserts them into the `quotes` and `source_ideas` Qdrant collections.
+The first run may download the embedding model.
 
 ---
 
