@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -6,12 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Heart, Plus, Trash2, ExternalLink, Edit, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { quotesApi, Quote } from "@/lib/quotes.api";
-import { mentorsApi, Mentor } from "@/lib/mentors.api";
+import { mentorQuotesApi, MentorQuote, quotesApi, Quote } from "@/lib/quotes.api";
+import { MentorDetail, mentorsApi, Mentor } from "@/lib/mentors.api";
+import { queryKeys } from "@/lib/queryKeys";
 
 export default function QuotesPage() {
-  const [quotes, setQuotes] = useState<Quote[]>([]);
-  const [mentors, setMentors] = useState<Mentor[]>([]);
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [selectedMentorId, setSelectedMentorId] = useState("");
   const [quote, setQuote] = useState("");
@@ -20,54 +21,79 @@ export default function QuotesPage() {
   const [editingQuote, setEditingQuote] = useState<Quote | null>(null);
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
 
-  const fetchQuotes = async () => {
-    try {
-      const data = await quotesApi.getAll();
-      setQuotes(data);
-    } catch (err) {
-      console.error("Failed to fetch quotes", err);
-    }
-  };
+  const { data: quotes = [] } = useQuery<Quote[]>({ queryKey: queryKeys.quotes, queryFn: quotesApi.getAll });
+  const { data: mentors = [] } = useQuery<Mentor[]>({ queryKey: queryKeys.mentors, queryFn: mentorsApi.getAll });
 
-  const fetchMentors = async () => {
-    try {
-      const data = await mentorsApi.getAll();
-      setMentors(data);
-    } catch (err) {
-      console.error("Failed to fetch mentors", err);
-    }
-  };
+  const createQuoteMutation = useMutation({
+    mutationFn: quotesApi.create,
+    onSuccess: (createdQuote) => {
+      const mentor = createdQuote.mentor ?? mentors.find((item) => item.id === createdQuote.mentorId);
+      const quoteWithMentor = mentor ? { ...createdQuote, mentor } : createdQuote;
+      queryClient.setQueryData<Quote[]>(queryKeys.quotes, (current) => current
+        ? [quoteWithMentor, ...current.filter((item) => item.id !== createdQuote.id)]
+        : current,
+      );
+      queryClient.setQueryData<MentorQuote[]>(queryKeys.mentorQuotes(createdQuote.mentorId), (current) =>
+        current ? [{ ...createdQuote }, ...current.filter((item) => item.id !== createdQuote.id)] : current,
+      );
+      queryClient.setQueryData<MentorDetail>(queryKeys.mentorDetails(createdQuote.mentorId), (current) =>
+        current ? { ...current, quotes: [{ ...createdQuote }, ...current.quotes.filter((item) => item.id !== createdQuote.id)] } : current,
+      );
+      setSelectedMentorId(""); setQuote(""); setPhotoUrl("");
+      setOpen(false);
+    },
+    onError: (err) => console.error("Failed to create quote", err),
+  });
 
-  useEffect(() => {
-    fetchQuotes();
-    fetchMentors();
-  }, []);
+  const updateQuoteMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Partial<Quote> }) => quotesApi.update(id, payload),
+    onSuccess: (updatedQuote) => {
+      queryClient.setQueryData<Quote[]>(queryKeys.quotes, (current) =>
+        current?.map((item) => item.id === updatedQuote.id ? { ...item, ...updatedQuote } : item),
+      );
+      queryClient.setQueryData<MentorQuote[]>(queryKeys.mentorQuotes(updatedQuote.mentorId), (current) =>
+        current?.map((item) => item.id === updatedQuote.id ? { ...item, ...updatedQuote } : item),
+      );
+      queryClient.setQueryData<MentorDetail>(queryKeys.mentorDetails(updatedQuote.mentorId), (current) =>
+        current ? { ...current, quotes: current.quotes.map((item) => item.id === updatedQuote.id ? { ...item, ...updatedQuote } : item) } : current,
+      );
+      setEditingQuote(null);
+      setSelectedMentorId(""); setQuote(""); setPhotoUrl("");
+      setOpen(false);
+    },
+    onError: (err) => console.error("Failed to update quote", err),
+  });
+
+  const deleteQuoteMutation = useMutation({
+    mutationFn: quotesApi.delete,
+    onSuccess: (_, id) => {
+      const deleted = queryClient.getQueryData<Quote[]>(queryKeys.quotes)?.find((item) => item.id === id);
+      queryClient.setQueryData<Quote[]>(queryKeys.quotes, (current) => current?.filter((item) => item.id !== id));
+      if (deleted) {
+        queryClient.setQueryData<MentorQuote[]>(queryKeys.mentorQuotes(deleted.mentorId), (current) =>
+          current?.filter((item) => item.id !== id),
+        );
+        queryClient.setQueryData<MentorDetail>(queryKeys.mentorDetails(deleted.mentorId), (current) =>
+          current ? { ...current, quotes: current.quotes.filter((item) => item.id !== id) } : current,
+        );
+      }
+    },
+    onError: (err) => console.error("Failed to delete quote", err),
+  });
 
   const selectedMentor = mentors.find(m => m.id === selectedMentorId);
 
   const handleAdd = async () => {
     if (!selectedMentorId || !quote.trim()) return;
-    try {
-      await quotesApi.create({
+    createQuoteMutation.mutate({
         mentorId: selectedMentorId,
         quote: quote.trim(),
         photoUrl: photoUrl.trim() || undefined,
       });
-      setSelectedMentorId(""); setQuote(""); setPhotoUrl("");
-      setOpen(false);
-      fetchQuotes();
-    } catch (err) {
-      console.error("Failed to create quote", err);
-    }
   };
 
   const handleDelete = async (id: string) => {
-    try {
-      await quotesApi.delete(id);
-      fetchQuotes();
-    } catch (err) {
-      console.error("Failed to delete quote", err);
-    }
+    deleteQuoteMutation.mutate(id);
   };
 
   const handleEdit = (quote: Quote) => {
@@ -80,18 +106,10 @@ export default function QuotesPage() {
 
   const handleUpdate = async () => {
     if (!editingQuote || !quote.trim()) return;
-    try {
-      await quotesApi.update(editingQuote.id, {
+    updateQuoteMutation.mutate({ id: editingQuote.id, payload: {
         quote: quote.trim(),
         photoUrl: photoUrl.trim() || undefined,
-      });
-      setEditingQuote(null);
-      setSelectedMentorId(""); setQuote(""); setPhotoUrl("");
-      setOpen(false);
-      fetchQuotes();
-    } catch (err) {
-      console.error("Failed to update quote", err);
-    }
+      } });
   };
 
   const handleDialogClose = (open: boolean) => {

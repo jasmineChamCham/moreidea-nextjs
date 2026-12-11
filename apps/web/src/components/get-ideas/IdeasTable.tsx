@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { Edit2, Trash2, Check, X, Plus, Star } from "lucide-react";
-import { sourcesApi, ExtractedIdea } from "@/lib/sources.api";
+import { BookVideoSource, sourcesApi, ExtractedIdea } from "@/lib/sources.api";
+import { queryKeys } from "@/lib/queryKeys";
 
 type Idea = ExtractedIdea;
 
@@ -13,14 +15,65 @@ interface IdeasTableProps {
   sourceId: string;
   sourceCreator: string | null;
   sourceTitle: string;
-  onRefresh: () => void;
 }
 
-export default function IdeasTable({ ideas, sourceId, sourceCreator, sourceTitle, onRefresh }: IdeasTableProps) {
+export default function IdeasTable({ ideas, sourceId, sourceCreator, sourceTitle }: IdeasTableProps) {
+  const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValues, setEditValues] = useState({ ideaText: "", core: "", importance: "", application: "", example: "" });
   const [addingIdea, setAddingIdea] = useState(false);
   const [newIdea, setNewIdea] = useState({ ideaText: "", core: "", importance: "", application: "", example: "" });
+
+  const updateCachedIdeaCount = (delta: number) => {
+    queryClient.setQueryData<BookVideoSource[]>(queryKeys.sources, (current) =>
+      current?.map((source) => source.id === sourceId
+        ? { ...source, _count: { ...source._count, ideas: Math.max(0, (source._count?.ideas ?? 0) + delta) } }
+        : source),
+    );
+  };
+
+  const updateIdeaMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Partial<ExtractedIdea> }) =>
+      sourcesApi.updateIdea(id, payload),
+    onSuccess: (updatedIdea) => {
+      const cachedIdeas = queryClient.getQueryData<ExtractedIdea[]>(queryKeys.sourceIdeas(sourceId));
+      if (cachedIdeas) queryClient.setQueryData<ExtractedIdea[]>(queryKeys.sourceIdeas(sourceId), (current) =>
+        current?.map((idea) => idea.id === updatedIdea.id ? { ...idea, ...updatedIdea } : idea),
+      );
+      else void queryClient.invalidateQueries({ queryKey: queryKeys.sourceIdeas(sourceId) });
+      setEditingId(null);
+    },
+    onError: () => toast.error("Failed to update idea"),
+  });
+
+  const deleteIdeaMutation = useMutation({
+    mutationFn: sourcesApi.deleteIdea,
+    onSuccess: (_, id) => {
+      const cachedIdeas = queryClient.getQueryData<ExtractedIdea[]>(queryKeys.sourceIdeas(sourceId));
+      if (cachedIdeas) queryClient.setQueryData<ExtractedIdea[]>(queryKeys.sourceIdeas(sourceId), (current) =>
+        current?.filter((idea) => idea.id !== id),
+      );
+      else void queryClient.invalidateQueries({ queryKey: queryKeys.sourceIdeas(sourceId) });
+      if (cachedIdeas) updateCachedIdeaCount(-1);
+    },
+    onError: () => toast.error("Failed to delete idea"),
+  });
+
+  const addIdeaMutation = useMutation({
+    mutationFn: (payload: Partial<ExtractedIdea>) => sourcesApi.createIdea(sourceId, payload),
+    onSuccess: (createdIdea) => {
+      const cachedIdeas = queryClient.getQueryData<ExtractedIdea[]>(queryKeys.sourceIdeas(sourceId));
+      if (cachedIdeas) queryClient.setQueryData<ExtractedIdea[]>(queryKeys.sourceIdeas(sourceId), (current) => current
+        ? current.some((idea) => idea.id === createdIdea.id) ? current : [...current, createdIdea]
+        : current,
+      );
+      else void queryClient.invalidateQueries({ queryKey: queryKeys.sourceIdeas(sourceId) });
+      if (cachedIdeas) updateCachedIdeaCount(1);
+      setNewIdea({ ideaText: "", core: "", importance: "", application: "", example: "" });
+      setAddingIdea(false);
+    },
+    onError: () => toast.error("Failed to add idea"),
+  });
 
   const handleStartEdit = (idea: Idea) => {
     setEditingId(idea.id);
@@ -35,40 +88,22 @@ export default function IdeasTable({ ideas, sourceId, sourceCreator, sourceTitle
 
   const handleSaveEdit = async () => {
     if (!editingId) return;
-    try {
-      await sourcesApi.updateIdea(editingId, editValues);
-      setEditingId(null);
-      onRefresh();
-    } catch (e) {
-      toast.error("Failed to update idea");
-    }
+    updateIdeaMutation.mutate({ id: editingId, payload: editValues });
   };
 
   const handleDeleteIdea = async (id: string) => {
-    try {
-      await sourcesApi.deleteIdea(id);
-      onRefresh();
-    } catch (e) {
-      toast.error("Failed to delete idea");
-    }
+    deleteIdeaMutation.mutate(id);
   };
 
   const handleAddIdea = async () => {
     if (!newIdea.ideaText.trim()) return;
-    try {
-      await sourcesApi.createIdea(sourceId, {
+    addIdeaMutation.mutate({
         ideaText: newIdea.ideaText.trim(),
         core: newIdea.core.trim() || undefined,
         importance: newIdea.importance.trim() || undefined,
         application: newIdea.application.trim() || undefined,
         example: newIdea.example.trim() || undefined,
       });
-      setNewIdea({ ideaText: "", core: "", importance: "", application: "", example: "" });
-      setAddingIdea(false);
-      onRefresh();
-    } catch (e) {
-      toast.error("Failed to add idea");
-    }
   };
 
   return (

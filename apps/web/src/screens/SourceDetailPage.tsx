@@ -1,32 +1,24 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { sourcesApi, BookVideoSource, ExtractedIdea } from "@/lib/sources.api";
 import { ArrowLeft, Lightbulb, Book, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import IdeasTable from "@/components/get-ideas/IdeasTable";
+import { queryKeys } from "@/lib/queryKeys";
 
 export default function SourceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-
-  const { data: source, isLoading, error } = useQuery<BookVideoSource>({
-    queryKey: ["source", id],
-    queryFn: async () => {
-      const sources = await sourcesApi.getAllSources();
-      const source = sources.find(s => s.id === id);
-      if (!source) {
-        throw new Error('Source not found');
-      }
-      return source;
-    },
-    enabled: !!id,
+  const { data: sources = [], isLoading, error } = useQuery<BookVideoSource[]>({
+    queryKey: queryKeys.sources,
+    queryFn: sourcesApi.getAllSources,
   });
+  const source = sources.find((item) => item.id === id);
 
   const { data: ideas = [], isLoading: ideasLoading } = useQuery<ExtractedIdea[]>({
-    queryKey: ["source", id, "ideas"],
+    queryKey: queryKeys.sourceIdeas(id ?? ""),
     queryFn: () => sourcesApi.getIdeasBySource(id!),
     enabled: !!id,
   });
@@ -104,7 +96,6 @@ export default function SourceDetailPage() {
             sourceId={source.id}
             sourceCreator={source.creator || null}
             sourceTitle={source.sourceTitle}
-            onRefresh={() => queryClient.invalidateQueries({ queryKey: ["source", id, "ideas"] })}
           />
         </CardContent>
       </Card>

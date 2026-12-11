@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { VideoThumbnail } from "@/components/VideoThumbnail";
 import { useState } from "react";
+import { queryKeys } from "@/lib/queryKeys";
 
 export default function MentorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,7 +18,7 @@ export default function MentorDetailPage() {
   const [selectedQuote, setSelectedQuote] = useState<MentorQuote | null>(null);
 
   const { data: mentor, isLoading, error } = useQuery<MentorDetail>({
-    queryKey: ["mentor", id, "details"],
+    queryKey: queryKeys.mentorDetails(id ?? ""),
     queryFn: () => mentorsApi.getDetails(id!),
     enabled: !!id,
   });

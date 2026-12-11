@@ -1,31 +1,26 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sparkles, BookOpen, Palette, Loader2, Video, Brain, Mic, Zap, Clock } from "lucide-react";
 import { mentorsApi, Mentor } from "@/lib/mentors.api";
+import { queryKeys } from "@/lib/queryKeys";
 
 export default function IdeaPage() {
-  const [mentors, setMentors] = useState<Mentor[]>([]);
   const [selectedMentorId, setSelectedMentorId] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
   const [script, setScript] = useState<{ hook: string; body: string; bridge: string } | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
 
+  const { data: mentors = [] } = useQuery({
+    queryKey: queryKeys.mentors,
+    queryFn: mentorsApi.getAll,
+  });
+
   useEffect(() => {
-    const fetchMentors = async () => {
-      try {
-        const data = await mentorsApi.getAll();
-        if (data && data.length > 0) {
-          setMentors(data);
-          setSelectedMentorId(data[0].id);
-        }
-      } catch (err) {
-        console.error("Failed to fetch mentors", err);
-      }
-    };
-    fetchMentors();
-  }, []);
+    if (!selectedMentorId && mentors.length) setSelectedMentorId(mentors[0].id);
+  }, [mentors, selectedMentorId]);
 
   const mentor = mentors.find((m) => m.id === selectedMentorId);
 

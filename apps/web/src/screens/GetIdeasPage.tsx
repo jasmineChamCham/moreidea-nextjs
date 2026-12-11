@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BookOpen, Video, ExternalLink } from "lucide-react";
@@ -6,41 +7,36 @@ import { sourcesApi, BookVideoSource, ExtractedIdea } from "@/lib/sources.api";
 import { Badge } from "@/components/ui/badge";
 import NewSourceDialog from "@/components/get-ideas/NewSourceDialog";
 import IdeasTable from "@/components/get-ideas/IdeasTable";
+import { queryKeys } from "@/lib/queryKeys";
 
 type Source = BookVideoSource;
 type Idea = ExtractedIdea;
 
 export default function GetIdeasPage() {
-  const [sources, setSources] = useState<Source[]>([]);
+  const queryClient = useQueryClient();
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
-  const [ideas, setIdeas] = useState<Idea[]>([]);
 
-  const fetchSources = async () => {
-    try {
-      const data = await sourcesApi.getAllSources();
-      setSources(data);
-    } catch (err) {
-      console.error("Failed to fetch sources", err);
-    }
-  };
+  const { data: sources = [] } = useQuery<Source[]>({
+    queryKey: queryKeys.sources,
+    queryFn: sourcesApi.getAllSources,
+  });
 
-  const fetchIdeas = async (sourceId: string) => {
-    try {
-      const data = await sourcesApi.getIdeasBySource(sourceId);
-      setIdeas(data);
-    } catch (err) {
-      console.error("Failed to fetch ideas", err);
-    }
-  };
-
-  useEffect(() => { fetchSources(); }, []);
-  useEffect(() => { if (selectedSourceId) fetchIdeas(selectedSourceId); }, [selectedSourceId]);
+  const { data: ideas = [] } = useQuery<Idea[]>({
+    queryKey: queryKeys.sourceIdeas(selectedSourceId ?? ""),
+    queryFn: () => sourcesApi.getIdeasBySource(selectedSourceId!),
+    enabled: !!selectedSourceId,
+  });
 
   const selectedSource = sources.find(s => s.id === selectedSourceId);
 
-  const handleSourceCreated = (sourceId: string) => {
-    fetchSources();
-    setSelectedSourceId(sourceId);
+  const handleSourceCreated = (source: Source) => {
+    const cachedSources = queryClient.getQueryData<Source[]>(queryKeys.sources);
+    if (cachedSources) queryClient.setQueryData<Source[]>(queryKeys.sources, (current) => current
+      ? [source, ...current.filter((item) => item.id !== source.id)]
+      : current,
+    );
+    else void queryClient.invalidateQueries({ queryKey: queryKeys.sources });
+    setSelectedSourceId(source.id);
   };
 
   return (
@@ -119,7 +115,6 @@ export default function GetIdeasPage() {
               sourceId={selectedSource.id}
               sourceCreator={selectedSource.creator || null}
               sourceTitle={selectedSource.sourceTitle}
-              onRefresh={() => fetchIdeas(selectedSource.id)}
             />
           </CardContent>
         </Card>

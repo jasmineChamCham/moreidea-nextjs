@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,43 +8,28 @@ import { Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
 import { mentorsApi, Mentor } from "@/lib/mentors.api";
 import { MentorQuote, mentorQuotesApi } from "@/lib/quotes.api";
+import { queryKeys } from "@/lib/queryKeys";
 
 export default function Dashboard() {
-  const [mentors, setMentors] = useState<Mentor[]>([]);
-  const [quotes, setQuotes] = useState<MentorQuote[]>([]);
   const [selectedMentorId, setSelectedMentorId] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
   const [script, setScript] = useState<{ hook: string; body: string; bridge: string } | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
 
-  useEffect(() => {
-    const fetchMentors = async () => {
-      try {
-        const data = await mentorsApi.getAll();
-        if (data && data.length > 0) {
-          setMentors(data);
-          setSelectedMentorId(data[0].id);
-        }
-      } catch (err) {
-        console.error("Failed to fetch mentors", err);
-      }
-    };
-    fetchMentors();
-  }, []);
+  const { data: mentors = [] } = useQuery({
+    queryKey: queryKeys.mentors,
+    queryFn: mentorsApi.getAll,
+  });
 
   useEffect(() => {
-    const fetchQuotes = async () => {
-      if (!selectedMentorId) return;
-      try {
-        const data = await mentorQuotesApi.getByMentorId(selectedMentorId);
-        setQuotes(data);
-      } catch (err) {
-        console.error("Failed to fetch quotes", err);
-        setQuotes([]);
-      }
-    };
-    fetchQuotes();
-  }, [selectedMentorId]);
+    if (!selectedMentorId && mentors.length) setSelectedMentorId(mentors[0].id);
+  }, [mentors, selectedMentorId]);
+
+  const { data: quotes = [] } = useQuery<MentorQuote[]>({
+    queryKey: queryKeys.mentorQuotes(selectedMentorId ?? ""),
+    queryFn: () => mentorQuotesApi.getByMentorId(selectedMentorId!),
+    enabled: !!selectedMentorId,
+  });
 
   const mentor = mentors.find((m) => m.id === selectedMentorId);
 

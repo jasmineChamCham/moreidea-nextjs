@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { Mentor, mentorsApi } from "@/lib/mentors.api";
+import { Mentor, MentorDetail, mentorsApi } from "@/lib/mentors.api";
 import { Sparkles } from "lucide-react";
 import {
   Dialog,
@@ -13,22 +13,22 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/queryKeys";
 
 interface MentorFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mentor?: Mentor | null;
-  onSuccess: () => void;
 }
 
 export function MentorFormDialog({
   open,
   onOpenChange,
   mentor,
-  onSuccess,
 }: MentorFormDialogProps) {
   const isEditing = !!mentor;
+  const queryClient = useQueryClient();
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<Partial<Mentor>>();
   const [isGenerating, setIsGenerating] = useState(false);
   const avatarUrl = watch("avatarUrl");
@@ -49,9 +49,18 @@ export function MentorFormDialog({
       }
       return mentorsApi.create(data);
     },
-    onSuccess: () => {
+    onSuccess: (savedMentor) => {
+      queryClient.setQueryData<Mentor[]>(queryKeys.mentors, (current) => {
+        if (!current) return current;
+        const exists = current.some((item) => item.id === savedMentor.id);
+        return exists
+          ? current.map((item) => item.id === savedMentor.id ? { ...item, ...savedMentor } : item)
+          : [savedMentor, ...current];
+      });
+      queryClient.setQueryData<MentorDetail>(queryKeys.mentorDetails(savedMentor.id), (current) =>
+        current ? { ...current, ...savedMentor } : current,
+      );
       toast.success(isEditing ? "Mentor updated" : "Mentor created");
-      onSuccess();
       onOpenChange(false);
       reset();
     },

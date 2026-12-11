@@ -17,14 +17,12 @@ interface MentorsTableProps {
   mentors: Mentor[];
   onEdit: (mentor: Mentor) => void;
   onDelete: (id: string) => void;
-  onSuccess: () => void;
 }
 
 export function MentorsTable({
   mentors,
   onEdit,
   onDelete,
-  onSuccess,
 }: MentorsTableProps) {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();

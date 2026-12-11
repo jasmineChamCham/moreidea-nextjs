@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -6,20 +7,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, Video, Plus, Loader2, Upload } from "lucide-react";
-import { sourcesApi } from "@/lib/sources.api";
-import { mentorsApi, Mentor } from "@/lib/mentors.api";
+import { sourcesApi, BookVideoSource } from "@/lib/sources.api";
+import { mentorsApi } from "@/lib/mentors.api";
+import { queryKeys } from "@/lib/queryKeys";
 import { toast } from "sonner";
 
 interface NewSourceDialogProps {
-  onSourceCreated: (sourceId: string) => void;
+  onSourceCreated: (source: BookVideoSource) => void;
 }
 
 export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProps) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"book" | "video">("video");
   const [isProcessing, setIsProcessing] = useState(false);
-  const [mentors, setMentors] = useState<Mentor[]>([]);
   const [selectedMentorId, setSelectedMentorId] = useState("");
+
+  const { data: mentors = [] } = useQuery({
+    queryKey: queryKeys.mentors,
+    queryFn: mentorsApi.getAll,
+    enabled: open,
+  });
 
   // Book state
   const [pdfFile, setPdfFile] = useState<File | null>(null);
@@ -29,21 +36,6 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
   const [videoTitle, setVideoTitle] = useState("");
   const [videoDescription, setVideoDescription] = useState("");
   const [videoSubtitles, setVideoSubtitles] = useState("");
-
-  const fetchMentors = async () => {
-    try {
-      const data = await mentorsApi.getAll();
-      setMentors(data);
-    } catch (err) {
-      console.error("Failed to fetch mentors", err);
-    }
-  };
-
-  useEffect(() => {
-    if (open) {
-      fetchMentors();
-    }
-  }, [open]);
 
   const selectedMentor = mentors.find(m => m.id === selectedMentorId);
 
@@ -64,7 +56,7 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
       toast.success(`Extracted ideas from "${source.sourceTitle}"`);
       setPdfFile(null);
       setOpen(false);
-      onSourceCreated(source.id);
+      onSourceCreated(source);
     } catch (e) {
       console.error(e);
       toast.error(e.message || "Failed to process book");
@@ -98,7 +90,7 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
       setVideoDescription("");
       setVideoSubtitles("");
       setOpen(false);
-      onSourceCreated(source.id);
+      onSourceCreated(source);
     } catch (e) {
       console.error(e);
       toast.error(e.message || "Failed to process video");

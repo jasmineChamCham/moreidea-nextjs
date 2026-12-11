@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Users, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { queryKeys } from "@/lib/queryKeys";
+import { Quote } from "@/lib/quotes.api";
 
 export default function MentorsPage() {
   const queryClient = useQueryClient();
@@ -15,14 +17,21 @@ export default function MentorsPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
   const { data: mentors = [], isLoading } = useQuery({
-    queryKey: ["mentors"],
+    queryKey: queryKeys.mentors,
     queryFn: mentorsApi.getAll,
   });
 
   const deleteMutation = useMutation({
     mutationFn: mentorsApi.delete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["mentors"] });
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<Mentor[]>(queryKeys.mentors, (current) =>
+        current?.filter((mentor) => mentor.id !== id),
+      );
+      queryClient.setQueryData<Quote[]>(queryKeys.quotes, (current) =>
+        current?.filter((quote) => quote.mentorId !== id),
+      );
+      queryClient.removeQueries({ queryKey: queryKeys.mentorDetails(id) });
+      queryClient.removeQueries({ queryKey: queryKeys.mentorQuotes(id) });
       toast.success("Mentor deleted successfully");
     },
     onError: () => {
@@ -38,10 +47,6 @@ export default function MentorsPage() {
   const handleEditClose = (open: boolean) => {
     setIsEditDialogOpen(open);
     if (!open) setEditingMentor(null);
-  };
-
-  const refreshMentors = () => {
-    queryClient.invalidateQueries({ queryKey: ["mentors"] });
   };
 
   return (
@@ -67,7 +72,6 @@ export default function MentorsPage() {
               mentors={mentors}
               onEdit={handleEdit}
               onDelete={(id) => deleteMutation.mutate(id)}
-              onSuccess={refreshMentors}
             />
           </CardContent>
         </Card>
@@ -78,14 +82,12 @@ export default function MentorsPage() {
           open={isEditDialogOpen}
           onOpenChange={handleEditClose}
           mentor={editingMentor}
-          onSuccess={refreshMentors}
         />
       )}
 
       <MentorFormDialog
         open={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
-        onSuccess={refreshMentors}
       />
     </div>
   );

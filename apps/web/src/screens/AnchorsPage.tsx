@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Search, RefreshCw, Sparkles } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { anchorsApi, Anchor } from "@/lib/anchors.api";
+import { queryKeys } from "@/lib/queryKeys";
 
 const getCategoryColor = (category: string) => {
   const norm = category?.toLowerCase() || '';
@@ -17,45 +19,31 @@ const getCategoryColor = (category: string) => {
 };
 
 export default function AnchorsPage() {
-  const [anchors, setAnchors] = useState<Anchor[]>([]);
   const [searchText, setSearchText] = useState("");
-  const [relatedAnchors, setRelatedAnchors] = useState<Anchor[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [submittedSearch, setSubmittedSearch] = useState("");
   const [showRelated, setShowRelated] = useState(false);
 
-  useEffect(() => {
-    // Fetch all anchors on component mount
-    const fetchAnchors = async () => {
-      try {
-        const data = await anchorsApi.getAll();
-        setAnchors(data);
-      } catch (error) {
-        console.error("Failed to fetch anchors:", error);
-      }
-    };
-
-    fetchAnchors();
-  }, []);
+  const { data: anchors = [] } = useQuery<Anchor[]>({
+    queryKey: queryKeys.anchors,
+    queryFn: anchorsApi.getAll,
+  });
+  const { data: relatedAnchors = [], isFetching: isLoading } = useQuery<Anchor[]>({
+    queryKey: queryKeys.relatedAnchors(submittedSearch),
+    queryFn: () => anchorsApi.searchRelated(submittedSearch),
+    enabled: showRelated && !!submittedSearch,
+  });
 
   const handleSearchRelated = async () => {
     if (!searchText.trim()) return;
 
-    setIsLoading(true);
-    try {
-      const data = await anchorsApi.searchRelated(searchText);
-      setRelatedAnchors(data);
-      setShowRelated(true);
-    } catch (error) {
-      console.error("Failed to search related anchors:", error);
-    } finally {
-      setIsLoading(false);
-    }
+    setSubmittedSearch(searchText.trim());
+    setShowRelated(true);
   };
 
   const handleClearSearch = () => {
     setSearchText("");
+    setSubmittedSearch("");
     setShowRelated(false);
-    setRelatedAnchors([]);
   };
 
   return (
