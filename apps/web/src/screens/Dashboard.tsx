@@ -227,8 +227,8 @@ Return ONLY valid JSON with this structure:
                 className="glow-accent overflow-hidden"
                 style={{
                   borderRadius: "0.75rem",
-                  border: "1px solid hsl(225 12% 16%)",
-                  backgroundColor: "hsl(225 13% 9%)",
+                  border: "1px solid hsl(var(--border))",
+                  backgroundColor: "hsl(var(--card))",
                 }}
               >
                 {/* Gradient Header + Avatar */}
@@ -249,10 +249,10 @@ Return ONLY valid JSON with this structure:
                         style={{
                           width: "52px",
                           height: "52px",
-                          background: "linear-gradient(135deg, hsl(260 45% 40%), hsl(195 50% 40%))",
+                          background: "linear-gradient(135deg, hsl(18 94% 54%), hsl(5 90% 54%))",
                         }}
                       >
-                        <span className="text-lg font-bold text-white">{mentor.name.charAt(0)}</span>
+                        <span className="text-lg font-bold text-foreground">{mentor.name.charAt(0)}</span>
                       </div>
                     )}
                     <div className="min-w-0">
@@ -260,7 +260,7 @@ Return ONLY valid JSON with this structure:
                         {mentor.name}
                       </h3>
                       {mentor.archetype && (
-                        <p className="text-xs mt-0.5" style={{ color: "#a78bfa" }}>
+                        <p className="text-xs mt-0.5 text-red-700">
                           {mentor.archetype}
                         </p>
                       )}
@@ -271,11 +271,11 @@ Return ONLY valid JSON with this structure:
                 {/* Profile Fields — glassmorphism pills */}
                 <div style={{ padding: "1rem 1.25rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                   {[
-                    { label: "Philosophy", value: mentor.philosophy, icon: Sparkles, color: "#38bdf8" },
-                    { label: "Mindset", value: mentor.mindset, icon: BookOpen, color: "#34d399" },
-                    { label: "Speaking Style", value: mentor.speakingStyle, icon: Video, color: "#fbbf24" },
-                    { label: "Body Language", value: mentor.bodyLanguage, icon: Palette, color: "#f472b6" },
-                    { label: "Era", value: mentor.era, icon: BookOpen, color: "#fb923c" },
+                    { label: "Philosophy", value: mentor.philosophy, icon: Sparkles, color: "hsl(204 48% 42%)" },
+                    { label: "Mindset", value: mentor.mindset, icon: BookOpen, color: "hsl(18 82% 42%)" },
+                    { label: "Speaking Style", value: mentor.speakingStyle, icon: Video, color: "hsl(5 80% 44%)" },
+                    { label: "Body Language", value: mentor.bodyLanguage, icon: Palette, color: "hsl(344 62% 48%)" },
+                    { label: "Era", value: mentor.era, icon: BookOpen, color: "hsl(30 80% 40%)" },
                   ].map((item, idx) => (
                     <div key={idx} className="mentor-field">
                       <div className="flex items-center gap-2 mb-1">
@@ -303,10 +303,10 @@ Return ONLY valid JSON with this structure:
                   {mentor.bio && (
                     <div
                       className="mt-1 pt-3"
-                      style={{ borderTop: "1px solid hsl(225 12% 18% / 0.6)" }}
+                      style={{ borderTop: "1px solid hsl(var(--border))" }}
                     >
                       <div className="flex items-center gap-2 mb-1.5">
-                        <BookOpen className="h-3.5 w-3.5 flex-shrink-0" style={{ color: "#22d3ee" }} />
+                        <BookOpen className="h-3.5 w-3.5 flex-shrink-0 text-sky-700" />
                         <span
                           className="font-display"
                           style={{
@@ -314,13 +314,13 @@ Return ONLY valid JSON with this structure:
                             fontWeight: 700,
                             textTransform: "uppercase",
                             letterSpacing: "0.12em",
-                            color: "#22d3ee",
+                            color: "hsl(204 48% 42%)",
                           }}
                         >
                           Bio
                         </span>
                       </div>
-                      <p className="text-sm leading-relaxed line-clamp-4" style={{ color: "#cffafe", opacity: 0.85 }}>
+                      <p className="text-sm leading-relaxed line-clamp-4 text-foreground/80">
                         {mentor.bio}
                       </p>
                     </div>

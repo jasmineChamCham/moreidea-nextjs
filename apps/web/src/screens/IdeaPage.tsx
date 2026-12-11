@@ -171,16 +171,16 @@ Return ONLY valid JSON with this structure:
             className="overflow-hidden"
             style={{
               borderRadius: "1rem",
-              border: "1px solid hsl(225 12% 18%)",
-              backgroundColor: "hsl(225 13% 8%)",
-              boxShadow: "0 8px 32px hsl(260 45% 20% / 0.1), 0 2px 8px hsl(0 0% 0% / 0.4)",
+              border: "1px solid hsl(var(--border))",
+              backgroundColor: "hsl(var(--card))",
+              boxShadow: "0 8px 32px hsl(211 45% 65% / 0.2), 0 2px 8px hsl(220 28% 19% / 0.06)",
             }}
           >
             {/* 1. Cover banner */}
             <div
               style={{
                 height: "140px",
-                backgroundColor: "white",
+                background: "linear-gradient(120deg, hsl(211 48% 90%), hsl(344 82% 92%))",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -189,7 +189,7 @@ Return ONLY valid JSON with this structure:
                 position: "relative",
               }}
             >
-              <p style={{ fontSize: "1.25rem", fontWeight: "600", color: "hsl(225 13% 8%)" }}>
+              <p style={{ fontSize: "1.25rem", fontWeight: "600", color: "hsl(var(--foreground))" }}>
                 The quickest way to become more confident is to become more competent.
               </p>
             </div>
@@ -205,8 +205,8 @@ Return ONLY valid JSON with this structure:
                       className="rounded-full object-cover block"
                       style={{
                         width: "96px", height: "96px",
-                        border: "4px solid hsl(225 13% 8%)",
-                        backgroundColor: "hsl(225 13% 8%)"
+                        border: "4px solid hsl(var(--card))",
+                        backgroundColor: "hsl(var(--card))"
                       }}
                     />
                   ) : (
@@ -214,11 +214,11 @@ Return ONLY valid JSON with this structure:
                       className="rounded-full flex items-center justify-center"
                       style={{
                         width: "96px", height: "96px",
-                        background: "linear-gradient(135deg, hsl(260 45% 45%), hsl(195 50% 42%))",
-                        border: "4px solid hsl(225 13% 8%)",
+                        background: "linear-gradient(135deg, hsl(18 94% 54%), hsl(5 90% 54%))",
+                        border: "4px solid hsl(var(--card))",
                       }}
                     >
-                      <span className="text-4xl font-bold text-white tracking-tight">{mentor.name.charAt(0)}</span>
+                      <span className="text-4xl font-bold text-foreground tracking-tight">{mentor.name.charAt(0)}</span>
                     </div>
                   )}
                 </div>

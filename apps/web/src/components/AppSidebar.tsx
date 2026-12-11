@@ -22,6 +22,41 @@ const items = [
   { title: "Anchors", url: "/anchors", icon: Anchor },
 ];
 
+function MoreIdeaLogo({ collapsed }: { collapsed: boolean }) {
+  return (
+    <svg
+      role="img"
+      aria-label="moreidea"
+      className={collapsed ? "h-7 w-5 shrink-0 select-none" : "h-7 w-[5.5rem] shrink-0 select-none"}
+      viewBox={collapsed ? "0 0 20 28" : "0 0 88 28"}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="moreidea-logo-gradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#8fa8c0" />
+          <stop offset="28%" stopColor="#a0aab5" />
+          <stop offset="48%" stopColor="#bda091" />
+          <stop offset="68%" stopColor="#eb8759" />
+          <stop offset="100%" stopColor="#eb8759" />
+        </linearGradient>
+      </defs>
+      <text
+        x="0"
+        y="22"
+        fill="url(#moreidea-logo-gradient)"
+        fontFamily="Space Grotesk, sans-serif"
+        fontSize="20"
+        fontWeight="700"
+        letterSpacing="-0.025em"
+        textLength={collapsed ? 17 : 88}
+        lengthAdjust="spacingAndGlyphs"
+      >
+        {collapsed ? "m" : "moreidea"}
+      </text>
+    </svg>
+  );
+}
+
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
@@ -32,15 +67,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="p-4">
-        {!collapsed ? (
-          <span className="font-display text-xl font-bold tracking-tight gradient-text select-none">
-            moreidea
-          </span>
-        ) : (
-          <span className="font-display text-lg font-bold gradient-text select-none">
-            m
-          </span>
-        )}
+        <MoreIdeaLogo collapsed={collapsed} />
       </SidebarHeader>
 
       <SidebarContent>

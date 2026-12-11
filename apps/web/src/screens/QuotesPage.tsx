@@ -145,7 +145,7 @@ export default function QuotesPage() {
             </DialogHeader>
             <div className="space-y-4 pt-2">
               <div>
-                <label className="text-sm font-medium text-white mb-1 block">Mentor *</label>
+                <label className="text-sm font-medium text-foreground mb-1 block">Mentor *</label>
                 <Select value={selectedMentorId} onValueChange={setSelectedMentorId} disabled={!!editingQuote}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a mentor" />
@@ -170,11 +170,11 @@ export default function QuotesPage() {
 
               </div>
               <div>
-                <label className="text-sm font-medium text-white mb-1 block">Quote *</label>
+                <label className="text-sm font-medium text-foreground mb-1 block">Quote *</label>
                 <Textarea placeholder="The quote that inspired you..." value={quote} onChange={(e) => setQuote(e.target.value)} className="resize-none" />
               </div>
               <div>
-                <label className="text-sm font-medium text-white mb-1 block">Photo URL (optional)</label>
+                <label className="text-sm font-medium text-foreground mb-1 block">Photo URL (optional)</label>
                 <div className="space-y-2">
                   <Input placeholder="Paste image URL..." value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} />
                   {photoUrl && (
@@ -297,3 +297,4 @@ export default function QuotesPage() {
     </div>
   );
 }
+

@@ -121,7 +121,7 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
 
         <div className="space-y-4">
           <div>
-            <label className="text-sm font-medium text-white mb-2 block">
+            <label className="text-sm font-medium text-foreground mb-2 block">
               Mentor *
             </label>
             <Select value={selectedMentorId} onValueChange={setSelectedMentorId}>
@@ -159,7 +159,7 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
 
           <TabsContent value="book" className="space-y-4 mt-4">
             <div>
-              <label className="text-sm font-medium text-white mb-2 block">
+              <label className="text-sm font-medium text-foreground mb-2 block">
                 Upload PDF *
               </label>
               <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
@@ -201,7 +201,7 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
 
           <TabsContent value="video" className="space-y-4 mt-4">
             <div>
-              <label className="text-sm font-medium text-white mb-2 block">
+              <label className="text-sm font-medium text-foreground mb-2 block">
                 Video Title *
               </label>
               <Input
@@ -212,7 +212,7 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
             </div>
 
             <div>
-              <label className="text-sm font-medium text-white mb-2 block">
+              <label className="text-sm font-medium text-foreground mb-2 block">
                 Video URL (Optional)
               </label>
               <Input
@@ -226,7 +226,7 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
             </div>
 
             <div>
-              <label className="text-sm font-medium text-white mb-2 block">
+              <label className="text-sm font-medium text-foreground mb-2 block">
                 Description (Optional)
               </label>
               <Input
@@ -237,7 +237,7 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
             </div>
 
             <div>
-              <label className="text-sm font-medium text-white mb-2 block">
+              <label className="text-sm font-medium text-foreground mb-2 block">
                 Video Subtitles/Transcript (Optional)
               </label>
               <Textarea
@@ -272,3 +272,4 @@ export default function NewSourceDialog({ onSourceCreated }: NewSourceDialogProp
     </Dialog>
   );
 }
+
