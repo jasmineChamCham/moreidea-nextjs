@@ -107,8 +107,8 @@ To run either app separately, use `npm run dev:web` or `npm run dev:api`.
 ### Deploy to Netlify
 
 Connect this repository to Netlify and use the repository root for the build.
-`netlify.toml` builds `apps/web` and deploys the NestJS API from
-`netlify/functions/api.ts` as a Netlify Function. Both use the same site domain:
+`netlify.toml` builds both workspaces and packages the compiled NestJS API through
+`netlify/functions/api.js`. Both use the same site domain:
 `/api/v1` routes to the API, so you do not need to deploy a second API site or set
 `NEXT_PUBLIC_API_URL`. Add the backend credentials from `.env.example` as Netlify
 environment variables before deploying.

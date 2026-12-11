@@ -1,11 +1,21 @@
 [build]
-  command = "npm run build:web"
+  command = "npm run build:netlify"
   publish = "apps/web/.next"
 
 [functions]
   directory = "netlify/functions"
-  external_node_modules = ["express"]
-  node_bundler = "esbuild"
+
+[functions.api]
+  node_bundler = "nft"
+  # Preserve native dependencies that are loaded dynamically.
+  included_files = [
+    "node_modules/onnxruntime-node/bin/napi-v3/linux/x64/**",
+    "node_modules/onnxruntime-node/bin/napi-v3/win32/x64/**",
+    "!node_modules/onnxruntime-node/bin/napi-v3/{darwin,linux/arm64,win32/arm64}/**",
+    "node_modules/sharp/vendor/**/lib/**",
+    "node_modules/@napi-rs/canvas/**",
+    "node_modules/@napi-rs/canvas-*/{package.json,*.node}",
+  ]
 
 [[redirects]]
   from = "/api/*"
