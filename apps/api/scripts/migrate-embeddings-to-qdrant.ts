@@ -1,32 +1,61 @@
 import { Pool } from 'pg';
 import { pipeline, env } from '@xenova/transformers';
 import { config } from 'dotenv';
+import { existsSync } from 'fs';
+import { resolve } from 'path';
 
 const MODEL_DIMENSIONS = 768;
 const EMBEDDING_MODEL = 'Xenova/bge-base-en-v1.5'; // 768 dimensions
 
-config();
+const envPath = [
+  resolve(process.cwd(), '.env'),
+  resolve(__dirname, '../.env'),
+  resolve(__dirname, '../../../.env'),
+].find((candidate) => existsSync(candidate));
+
+if (!envPath) {
+  throw new Error('Could not find .env. Expected it in the repository root or apps/api.');
+}
+
+config({ path: envPath });
 
 // Disable local model downloads
 env.allowLocalModels = false;
-const url = new URL(process.env.DIRECT_URL!);
+const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error('Set DIRECT_URL or DATABASE_URL in the repository .env file.');
+}
 
 const DB_CONFIG = {
-  host: url.hostname,
-  port: parseInt(url.port || "5432"),
-  database: url.pathname.replace("/", ""),
-  user: url.username,
-  password: url.password,
+  connectionString: databaseUrl,
 };
 
-console.log('Database Config:', {
-  ...DB_CONFIG,
-  password: DB_CONFIG.password ? '***' : 'undefined'
-});
+console.log('Database connection string loaded:', Boolean(databaseUrl));
+
+const qdrantUrl = process.env.QDRANT_URL?.trim();
+if (!qdrantUrl) {
+  throw new Error('Set QDRANT_URL to your Qdrant endpoint in the repository .env file.');
+}
+
+let parsedQdrantUrl: URL;
+try {
+  parsedQdrantUrl = new URL(qdrantUrl);
+} catch {
+  throw new Error('QDRANT_URL must be a full URL, including https:// and the Qdrant Cloud host.');
+}
+if (!['http:', 'https:'].includes(parsedQdrantUrl.protocol)) {
+  throw new Error('QDRANT_URL must use http:// or https://.');
+}
+if (
+  parsedQdrantUrl.hostname.endsWith('.cloud.qdrant.io') &&
+  !process.env.QDRANT_API_KEY?.trim()
+) {
+  throw new Error('QDRANT_API_KEY is required when connecting to Qdrant Cloud.');
+}
 
 const QDRANT_CONFIG = {
-  url: process.env.QDRANT_URL || 'http://localhost:6333',
-  apiKey: process.env.QDRANT_API_KEY || '',
+  url: qdrantUrl.replace(/\/$/, ''),
+  apiKey: process.env.QDRANT_API_KEY?.trim() || '',
 };
 
 // Embedding function using transformers library
@@ -147,6 +176,7 @@ async function ensureCollectionsExist() {
 // Main migration function
 async function migrateEmbeddings() {
   console.log('Starting migration of embeddings to Qdrant...');
+  let failedRecords = 0;
 
   try {
     await connectToDatabase();
@@ -188,6 +218,7 @@ async function migrateEmbeddings() {
 
         console.log(`Migrated quote: ${quote.id}`);
       } catch (error) {
+        failedRecords += 1;
         console.error(`Error migrating quote ${quote.id}:`, error);
       }
     }
@@ -258,8 +289,13 @@ async function migrateEmbeddings() {
 
         console.log(`Migrated source idea: ${sourceIdea.id}`);
       } catch (error) {
+        failedRecords += 1;
         console.error(`Error migrating source idea ${sourceIdea.id}:`, error);
       }
+    }
+
+    if (failedRecords > 0) {
+      throw new Error(`Migration finished with ${failedRecords} record(s) failing to migrate.`);
     }
 
     console.log('Migration completed successfully!');
