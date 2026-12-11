@@ -1,11 +1,8 @@
 import { ICommandHandler, CommandHandler } from '@nestjs/cqrs';
 import { GenerateEmbeddingsCommand } from './generateEmbeddings.command';
 import { PrismaService } from 'src/database';
-import { pipeline, env } from '@xenova/transformers';
 import { EMBEDDING_MODEL } from 'src/common/constants';
 
-// Disable local model downloads
-env.allowLocalModels = false;
 
 @CommandHandler(GenerateEmbeddingsCommand)
 export class GenerateEmbeddingsHandler implements ICommandHandler<GenerateEmbeddingsCommand> {
@@ -15,6 +12,8 @@ export class GenerateEmbeddingsHandler implements ICommandHandler<GenerateEmbedd
 
   private async getEmbeddingPipeline(): Promise<any> {
     if (!this.embeddingPipeline) {
+      const { pipeline, env } = await import('@xenova/transformers');
+      env.allowLocalModels = false;
       this.embeddingPipeline = await pipeline('feature-extraction', EMBEDDING_MODEL);
     }
     return this.embeddingPipeline;

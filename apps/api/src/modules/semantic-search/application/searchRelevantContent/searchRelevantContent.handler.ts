@@ -2,12 +2,9 @@ import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { SearchRelevantContentQuery } from './searchRelevantContent.query';
 import { QdrantService } from '../../../qdrant/qdrant.service';
 import { PrismaService } from 'src/database';
-import { pipeline, env } from '@xenova/transformers';
 import { EMBEDDING_MODEL } from 'src/common/constants';
 import { SearchContentType } from 'src/common/enum';
 
-// Disable local model downloads
-env.allowLocalModels = false;
 
 @QueryHandler(SearchRelevantContentQuery)
 export class SearchRelevantContentHandler implements IQueryHandler<SearchRelevantContentQuery> {
@@ -19,6 +16,8 @@ export class SearchRelevantContentHandler implements IQueryHandler<SearchRelevan
 
   private async getEmbeddingPipeline(): Promise<any> {
     if (!this.embeddingPipeline) {
+      const { pipeline, env } = await import('@xenova/transformers');
+      env.allowLocalModels = false;
       this.embeddingPipeline = await pipeline('feature-extraction', EMBEDDING_MODEL);
     }
     return this.embeddingPipeline;

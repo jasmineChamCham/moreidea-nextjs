@@ -1,5 +1,4 @@
 import { Pool } from 'pg';
-import { pipeline, env } from '@xenova/transformers';
 import { config } from 'dotenv';
 import { existsSync } from 'fs';
 import { resolve } from 'path';
@@ -20,7 +19,6 @@ if (!envPath) {
 config({ path: envPath });
 
 // Disable local model downloads
-env.allowLocalModels = false;
 const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
 if (!databaseUrl) {
   throw new Error('Set DIRECT_URL or DATABASE_URL in the repository .env file.');
@@ -75,6 +73,8 @@ let embeddingPipeline: any;
 
 async function initializeEmbeddingPipeline() {
   console.log('Initializing embedding pipeline...');
+  const { pipeline, env } = await import('@xenova/transformers');
+  env.allowLocalModels = false;
   embeddingPipeline = await pipeline('feature-extraction', EMBEDDING_MODEL);
   console.log('Embedding pipeline initialized');
 }

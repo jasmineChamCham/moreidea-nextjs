@@ -1,9 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { pipeline, env } from '@xenova/transformers';
 import { EMBEDDING_MODEL } from 'src/common/constants';
 
-// Disable local model downloads
-env.allowLocalModels = false;
 
 @Injectable()
 export class EmbeddingsService {
@@ -12,6 +9,8 @@ export class EmbeddingsService {
 
   private async getEmbeddingPipeline(): Promise<any> {
     if (!this.embeddingPipeline) {
+      const { pipeline, env } = await import('@xenova/transformers');
+      env.allowLocalModels = false;
       this.embeddingPipeline = await pipeline('feature-extraction', EMBEDDING_MODEL);
     }
     return this.embeddingPipeline;

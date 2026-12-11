@@ -1,5 +1,4 @@
 import { Pool } from 'pg';
-import { pipeline, env } from '@xenova/transformers';
 import { config } from 'dotenv';
 
 const MODEL_DIMENSIONS = 768;
@@ -8,7 +7,6 @@ const EMBEDDING_MODEL = 'Xenova/bge-base-en-v1.5'; // 768 dimensions
 config();
 
 // Disable local model downloads
-env.allowLocalModels = false;
 const url = new URL(process.env.DIRECT_URL!);
 
 const DB_CONFIG = {
@@ -46,6 +44,8 @@ let embeddingPipeline: any;
 
 async function initializeEmbeddingPipeline() {
   console.log('Initializing embedding pipeline...');
+  const { pipeline, env } = await import('@xenova/transformers');
+  env.allowLocalModels = false;
   embeddingPipeline = await pipeline('feature-extraction', EMBEDDING_MODEL);
   console.log('Embedding pipeline initialized');
 }
