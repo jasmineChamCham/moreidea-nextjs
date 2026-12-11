@@ -95,7 +95,7 @@ Return ONLY valid JSON with this structure:
       {/* Header */}
       <header className="border-b border-border px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img src={logo} alt="moreidea" className="h-8" />
+          <img src={logo.src} alt="moreidea" className="h-8" />
         </div>
         <Link to="/settings">
           <Button variant="ghost" size="icon">

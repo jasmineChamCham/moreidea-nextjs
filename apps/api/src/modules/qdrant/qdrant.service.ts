@@ -84,21 +84,21 @@ export class QdrantService {
   }
 
   async searchQuotes(queryEmbedding: number[], limit: number = 10) {
-    const response = await this.client.search(this.QUOTES_COLLECTION, {
-      vector: queryEmbedding,
+    const response = await this.client.query(this.QUOTES_COLLECTION, {
+      query: queryEmbedding,
       limit,
       with_payload: true,
     });
-    return response;
+    return response.points;
   }
 
   async searchSourceIdeas(queryEmbedding: number[], limit: number = 10) {
-    const response = await this.client.search(this.SOURCE_IDEAS_COLLECTION, {
-      vector: queryEmbedding,
+    const response = await this.client.query(this.SOURCE_IDEAS_COLLECTION, {
+      query: queryEmbedding,
       limit,
       with_payload: true,
     });
-    return response;
+    return response.points;
   }
 
   async deleteQuote(id: string) {
@@ -126,12 +126,12 @@ export class QdrantService {
   }
 
   async searchAnchors(queryEmbedding: number[], limit: number = 100) {
-    const response = await this.client.search(this.ANCHORS_COLLECTION, {
-      vector: queryEmbedding,
+    const response = await this.client.query(this.ANCHORS_COLLECTION, {
+      query: queryEmbedding,
       limit,
       with_payload: true,
     });
-    return response;
+    return response.points;
   }
 
   async deleteAnchor(id: string) {

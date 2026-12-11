@@ -1,15 +1,15 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { Routes, Route } from "react-router-dom";
-import IdeaPage from "../pages/IdeaPage";
-import QuotesPage from "../pages/QuotesPage";
-import GetIdeasPage from "../pages/GetIdeasPage";
-import CollectRelevantIdeasPage from "../pages/CollectRelevantIdeasPage";
-import MentorsPage from "../pages/MentorsPage";
-import MentorDetailPage from "../pages/MentorDetailPage";
-import SourceDetailPage from "../pages/SourceDetailPage";
-import AnchorsPage from "../pages/AnchorsPage";
-import NotFound from "../pages/NotFound";
+import IdeaPage from "../screens/IdeaPage";
+import QuotesPage from "../screens/QuotesPage";
+import GetIdeasPage from "../screens/GetIdeasPage";
+import CollectRelevantIdeasPage from "../screens/CollectRelevantIdeasPage";
+import MentorsPage from "../screens/MentorsPage";
+import MentorDetailPage from "../screens/MentorDetailPage";
+import SourceDetailPage from "../screens/SourceDetailPage";
+import AnchorsPage from "../screens/AnchorsPage";
+import NotFound from "../screens/NotFound";
 
 export function AppLayout() {
   return (
@@ -38,3 +38,4 @@ export function AppLayout() {
     </SidebarProvider>
   );
 }
+
